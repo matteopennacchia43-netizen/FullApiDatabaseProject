@@ -1,0 +1,41 @@
+@host = http://localhost:5168
+
+GET {{host}}/api/health
+Accept: application/json
+
+###
+
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@fullapi.local",
+  "password": "Admin123!"
+}
+
+###
+
+# Paste token from login result:
+@token = YOUR_TOKEN_HERE
+
+GET {{host}}/api/fatture
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+POST {{host}}/api/fatture
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "stato": "In attesa",
+  "dataEmissione": "2026-05-30",
+  "dataScadenza": "2026-06-30",
+  "servizio": "MAUI Blazor Dashboard",
+  "prezzoUnitario": 800,
+  "quantita": 1,
+  "nomeCliente": "Neon Client SRL",
+  "email": "cliente@example.com",
+  "telefono": "+39 020000003"
+}

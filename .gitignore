@@ -1,0 +1,41 @@
+@'
+# Build output
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet
+*.nupkg
+packages/
+
+# Logs
+*.log
+logs/
+
+# Local configuration and secrets
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# SQL Server local/database files
+*.mdf
+*.ldf
+*.bak
+
+# OS files
+Thumbs.db
+.DS_Store
+'@ | Set-Content ".gitignore" -Encoding UTF8

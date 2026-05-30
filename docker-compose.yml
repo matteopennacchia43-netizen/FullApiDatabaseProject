@@ -1,0 +1,15 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: full-api-database-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "ChangeThis_StrongPassword123!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - full_api_database_data:/var/opt/mssql
+    restart: unless-stopped
+
+volumes:
+  full_api_database_data:

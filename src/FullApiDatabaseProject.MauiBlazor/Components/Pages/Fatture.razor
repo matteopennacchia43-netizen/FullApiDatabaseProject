@@ -1,0 +1,114 @@
+@page "/fatture"
+@using FullApiDatabaseProject.MauiBlazor.ViewModels
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@if (!Session.IsAuthenticated)
+{
+    <section class="panel center">
+        <h2>ACCESSO RICHIESTO</h2>
+        <p>Effettua il login per vedere il database delle fatture.</p>
+        <a class="neon-button" href="/login">LOGIN</a>
+    </section>
+}
+else
+{
+    <section class="invoices-header">
+        <div>
+            <p class="eyebrow">DATABASE TABLE</p>
+            <h2>FATTURE</h2>
+        </div>
+        <button class="outline-button" @onclick="Load">AGGIORNA</button>
+    </section>
+
+    @if (Session.Ruolo == "Amministratore")
+    {
+        <section class="panel form-panel">
+            <h3>NUOVA FATTURA</h3>
+            <EditForm Model="_form" OnValidSubmit="Create">
+                <DataAnnotationsValidator />
+                <div class="form-grid">
+                    <InputText class="field" placeholder="Servizio" @bind-Value="_form.Servizio" />
+                    <InputText class="field" placeholder="Nome cliente" @bind-Value="_form.NomeCliente" />
+                    <InputText class="field" placeholder="Email" @bind-Value="_form.Email" />
+                    <InputText class="field" placeholder="Telefono" @bind-Value="_form.Telefono" />
+                    <InputNumber class="field" @bind-Value="_form.PrezzoUnitario" />
+                    <InputNumber class="field" @bind-Value="_form.Quantita" />
+                    <InputText class="field" placeholder="Stato" @bind-Value="_form.Stato" />
+                    <button class="neon-button" type="submit">SALVA</button>
+                </div>
+                <ValidationSummary />
+            </EditForm>
+            @if (!string.IsNullOrEmpty(_message))
+            {
+                <p class="status">@_message</p>
+            }
+        </section>
+    }
+
+    <section class="panel table-shell">
+        @if (_fatture.Count == 0)
+        {
+            <p>Nessuna fattura caricata.</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Stato</th><th>Cliente</th><th>Servizio</th><th>Scadenza</th><th>Totale</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (FatturaDto fattura in _fatture)
+                    {
+                        <tr>
+                            <td><span class="badge">@fattura.Stato</span></td>
+                            <td>@fattura.NomeCliente</td>
+                            <td>@fattura.Servizio</td>
+                            <td>@fattura.DataScadenza.ToString("dd/MM/yyyy")</td>
+                            <td>€ @fattura.Totale.ToString("0.00")</td>
+                            <td>
+                                @if (Session.Ruolo == "Amministratore")
+                                {
+                                    <button class="danger" @onclick="() => Delete(fattura.Id)">ELIMINA</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+}
+
+@code {
+    private List<FatturaDto> _fatture = [];
+    private FatturaFormViewModel _form = new();
+    private string? _message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Session.IsAuthenticated)
+            await Load();
+    }
+
+    private async Task Load() => _fatture = (await Api.GetFattureAsync()).ToList();
+
+    private async Task Create()
+    {
+        _message = await Api.CreateFatturaAsync(_form) ?? "Fattura salvata nel database.";
+        if (_message == "Fattura salvata nel database.")
+        {
+            _form = new FatturaFormViewModel();
+            await Load();
+        }
+    }
+
+    private async Task Delete(int id)
+    {
+        await Api.DeleteFatturaAsync(id);
+        await Load();
+    }
+}

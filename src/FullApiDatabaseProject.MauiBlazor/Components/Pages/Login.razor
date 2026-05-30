@@ -1,0 +1,44 @@
+@page "/login"
+@using FullApiDatabaseProject.MauiBlazor.ViewModels
+@inject ApiClient Api
+@inject NavigationManager Navigation
+
+<section class="login-grid">
+    <div class="panel login-card">
+        <p class="eyebrow">SECURE ENTRY</p>
+        <h2>LOGIN JWT</h2>
+        <EditForm Model="_model" OnValidSubmit="Login">
+            <DataAnnotationsValidator />
+            <label>Email</label>
+            <InputText class="field" @bind-Value="_model.Email" />
+            <ValidationMessage For="@(() => _model.Email)" />
+            <label>Password</label>
+            <InputText class="field" type="password" @bind-Value="_model.Password" />
+            <ValidationMessage For="@(() => _model.Password)" />
+            <button class="neon-button full" type="submit">AUTENTICA</button>
+        </EditForm>
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <p class="error">@_error</p>
+        }
+    </div>
+    <div class="panel account-hint">
+        <h3>Account demo</h3>
+        <p>Amministratore:</p>
+        <code>admin@fullapi.local</code>
+        <code>Admin123!</code>
+        <p>Usalo per creare e cancellare fatture.</p>
+    </div>
+</section>
+
+@code {
+    private readonly LoginViewModel _model = new();
+    private string? _error;
+
+    private async Task Login()
+    {
+        _error = await Api.LoginAsync(new LoginRequest { Email = _model.Email, Password = _model.Password });
+        if (_error is null)
+            Navigation.NavigateTo("/fatture");
+    }
+}
